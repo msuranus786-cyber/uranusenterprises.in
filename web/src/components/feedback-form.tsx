@@ -170,7 +170,7 @@ export function FeedbackForm({ services }: { services: Service[] }) {
         </div>
         <div>
           <label className="mb-1.5 block text-sm font-medium text-slate-700">
-            Location <span className="text-slate-400">(optional)</span>
+            Location <span className="text-slate-500">(optional)</span>
           </label>
           <input
             value={form.location}
@@ -184,7 +184,7 @@ export function FeedbackForm({ services }: { services: Service[] }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-sm font-medium text-slate-700">
-            Phone <span className="text-slate-400">(optional, not published)</span>
+            Phone <span className="text-slate-500">(optional, not published)</span>
           </label>
           <input
             value={form.phone}
@@ -196,7 +196,7 @@ export function FeedbackForm({ services }: { services: Service[] }) {
         </div>
         <div>
           <label className="mb-1.5 block text-sm font-medium text-slate-700">
-            Which service? <span className="text-slate-400">(optional)</span>
+            Which service? <span className="text-slate-500">(optional)</span>
           </label>
           <select value={form.serviceSlug} onChange={set("serviceSlug")} className={inputClass}>
             <option value="">General feedback</option>
@@ -233,7 +233,7 @@ export function FeedbackForm({ services }: { services: Service[] }) {
 
       <div>
         <label className="mb-1.5 block text-sm font-medium text-slate-700">
-          Photos <span className="text-slate-400">(optional, up to {MAX_PHOTOS})</span>
+          Photos <span className="text-slate-500">(optional, up to {MAX_PHOTOS})</span>
         </label>
         <div className="flex flex-wrap items-center gap-3">
           {photos.map((p, i) => (
@@ -251,7 +251,7 @@ export function FeedbackForm({ services }: { services: Service[] }) {
             </div>
           ))}
           {photos.length < MAX_PHOTOS && (
-            <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 text-slate-400 transition-colors hover:border-brand-400 hover:text-brand-600">
+            <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 text-slate-500 transition-colors hover:border-brand-400 hover:text-brand-600">
               <span className="text-2xl leading-none">+</span>
               <span className="text-[10px] font-medium">Add photo</span>
               <input
@@ -281,7 +281,7 @@ export function FeedbackForm({ services }: { services: Service[] }) {
       >
         {pending ? "Sending…" : "Share Your Feedback"}
       </button>
-      <p className="text-center text-xs text-slate-400">
+      <p className="text-center text-xs text-slate-500">
         Your feedback is reviewed by our team before it appears on the site.
       </p>
     </form>

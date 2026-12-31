@@ -41,7 +41,7 @@ export function ServiceCard({ service }: { service: Service }) {
 
         <div className="mt-5 flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
               Starting from
             </p>
             <p className="text-lg font-extrabold text-brand-900">

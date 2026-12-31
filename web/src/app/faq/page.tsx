@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
-import { getSiteSettings } from "@/lib/db";
-import { faqs } from "@/lib/faq";
+import { getAllPackages, getServices, getSiteSettings } from "@/lib/db";
+import { getFaqs } from "@/lib/faq";
 import { faqSchema, breadcrumbSchema } from "@/lib/schema";
 import { whatsappLink } from "@/lib/whatsapp";
 import { JsonLd } from "@/components/json-ld";
@@ -19,7 +19,12 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default async function FaqPage() {
-  const site = await getSiteSettings();
+  const [site, services, packages] = await Promise.all([
+    getSiteSettings(),
+    getServices(),
+    getAllPackages(),
+  ]);
+  const faqs = getFaqs(services, packages);
 
   return (
     <>

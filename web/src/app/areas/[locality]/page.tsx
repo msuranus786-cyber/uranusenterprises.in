@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { areas, getArea } from "@/lib/areas";
-import { getServices, getReviews, getSiteSettings } from "@/lib/db";
+import { getPackages, getService, getServices, getReviews, getSiteSettings } from "@/lib/db";
+import { inr } from "@/lib/data";
 import { whatsappLink } from "@/lib/whatsapp";
 import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/page-meta";
@@ -24,10 +25,12 @@ export async function generateMetadata(
   const { locality } = await props.params;
   const area = getArea(locality);
   if (!area) return {};
+  const cctv = await getService("cctv-installation");
+  const from = cctv ? ` from ${inr(cctv.startingPrice)}` : "";
   return pageMeta({
-    title: `CCTV Installation & Tech Services in ${area.name}, Chennai`,
+    title: `CCTV Camera Installation in ${area.name}, Chennai${from}`,
     absoluteTitle: true,
-    description: `CCTV, biometric, computer, networking and home automation services in ${area.name}, Chennai. Free site survey. Enquire on WhatsApp.`,
+    description: `CCTV camera installation in ${area.name}, Chennai${from} with free site survey. Also biometric, laptop repair, networking and home automation.`,
     path: `/areas/${locality}`,
   });
 }
@@ -37,10 +40,11 @@ export default async function AreaPage(props: PageProps<"/areas/[locality]">) {
   const area = getArea(locality);
   if (!area) notFound();
 
-  const [services, reviews, site] = await Promise.all([
+  const [services, reviews, site, packages] = await Promise.all([
     getServices(),
     getReviews(),
     getSiteSettings(),
+    getPackages("cctv-installation"),
   ]);
 
   // Show the area's most-requested services first.
@@ -71,7 +75,7 @@ export default async function AreaPage(props: PageProps<"/areas/[locality]">) {
 
       <PageHeader
         crumbs={[{ label: "Areas", href: "/areas" }, { label: area.name }]}
-        title={`Tech & security services in ${area.name}`}
+        title={`CCTV camera installation and tech services in ${area.name}`}
         subtitle={`CCTV, biometric, computer service, networking and home automation for homes and businesses in ${area.name}, Chennai.`}
       />
 
@@ -80,7 +84,7 @@ export default async function AreaPage(props: PageProps<"/areas/[locality]">) {
           <Reveal className="lg:col-span-2">
             <p className="text-base leading-relaxed text-slate-600">{area.blurb}</p>
             <div className="mt-6">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
                 Neighbourhoods we cover here
               </h2>
               <ul className="mt-3 flex flex-wrap gap-2">
@@ -101,8 +105,8 @@ export default async function AreaPage(props: PageProps<"/areas/[locality]">) {
             <div className="rounded-3xl bg-gradient-to-br from-brand-800 to-brand-950 p-6 text-white shadow-lg sm:p-8">
               <h2 className="text-lg font-bold">Book a free site survey</h2>
               <p className="mt-2 text-sm text-brand-200">
-                Tell us you&apos;re in {area.name} and we&apos;ll schedule a visit at
-                your convenience — no charge, no obligation.
+                Tell us you&apos;re in {area.name}, and we&apos;ll schedule a visit at
+                your convenience. No charge, no obligation.
               </p>
               <a
                 href={cta}
@@ -117,6 +121,48 @@ export default async function AreaPage(props: PageProps<"/areas/[locality]">) {
           </Reveal>
         </div>
       </section>
+
+      {packages.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-extrabold tracking-tight text-brand-950 sm:text-3xl">
+            CCTV camera installation price in {area.name}
+          </h2>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
+            Installation and warranty are included. We confirm the final price after a free
+            site survey in {area.name}.
+          </p>
+          <div className="mt-6 overflow-x-auto">
+            <table className="w-full min-w-[36rem] border-collapse text-left text-sm sm:text-base">
+              <thead>
+                <tr className="border-b-2 border-slate-300 text-brand-950">
+                  <th scope="col" className="py-3 pr-4 font-semibold">Package</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Cameras</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Recorder and storage</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Warranty</th>
+                  <th scope="col" className="py-3 text-right font-semibold">Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {packages.map((p) => (
+                  <tr key={p.name} className="border-b border-slate-200 text-slate-700">
+                    <th scope="row" className="py-3 pr-4 font-semibold text-brand-950">{p.name}</th>
+                    <td className="py-3 pr-4">{p.cameras}</td>
+                    <td className="py-3 pr-4">{p.recorder}, {p.storage}</td>
+                    <td className="py-3 pr-4">{p.warranty}</td>
+                    <td className="py-3 text-right font-semibold tabular-nums text-brand-950">{inr(p.price)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Link
+            href="/services/cctv-installation"
+            className="mt-5 inline-block text-base font-semibold text-brand-700 hover:underline"
+          >
+            See full CCTV camera installation details
+          </Link>
+        </section>
+      )}
 
       <section className="bg-slate-50 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

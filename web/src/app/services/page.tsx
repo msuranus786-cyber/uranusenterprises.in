@@ -26,11 +26,12 @@ export default async function ServicesPage() {
     <>
       <PageHeader
         crumbs={[{ label: "Services" }]}
-        title="Our Services"
+        title={`Our services in ${site.city}`}
         subtitle={`One trusted team for security, IT and smart-home needs across ${site.city}. Browse our services and enquire on WhatsApp — no online payment needed.`}
       />
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <h2 className="sr-only">All services</h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((s, i) => (
             <Reveal key={s.slug} delay={(i % 3) * 90}>
