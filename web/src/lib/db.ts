@@ -3,7 +3,6 @@ import {
   site as staticSite,
   services as staticServices,
   packages as staticPackages,
-  reviews as staticReviews,
   type SiteSettings,
   type Service,
   type Package,
@@ -13,6 +12,8 @@ import { cache } from "react";
 
 // Each query tries the database first. If it fails (e.g. no Postgres running),
 // it falls back to the hardcoded data so the site always works.
+// Reviews are the exception: they have no fallback, because showing invented
+// testimonials (or bringing back deleted ones) would mislead customers.
 
 export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   try {
@@ -75,12 +76,9 @@ export const getReviews = cache(
         orderBy: { createdAt: "desc" },
         include: { photos: { select: { id: true, contentType: true } } },
       });
-      if (rows.length) return rows;
+      return rows;
     } catch {}
-    if (serviceSlug) {
-      return staticReviews.filter((r) => r.serviceSlug === serviceSlug);
-    }
-    return staticReviews;
+    return [];
   }
 );
 
@@ -92,7 +90,7 @@ export const getAllReviews = cache(async (take?: number): Promise<Review[]> => {
       include: { photos: { select: { id: true, contentType: true } } },
       ...(take ? { take } : {}),
     });
-    if (rows.length) return rows;
+    return rows;
   } catch {}
-  return staticReviews;
+  return [];
 });

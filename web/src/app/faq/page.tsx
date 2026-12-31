@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/db";
 import { faqs } from "@/lib/faq";
@@ -9,12 +10,13 @@ import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
 import { WhatsAppIcon, ArrowRightIcon } from "@/components/icons";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "FAQ — CCTV, Biometric & Tech Service Questions",
+  absoluteTitle: true,
   description:
     "Answers to common questions about CCTV installation cost in Chennai, biometric systems, laptop repair, networking, warranties, AMC and site surveys.",
-  alternates: { canonical: "/faq" },
-};
+  path: "/faq",
+});
 
 export default async function FaqPage() {
   const site = await getSiteSettings();

@@ -5,6 +5,7 @@ import { areas, getArea } from "@/lib/areas";
 import { getServices, getReviews, getSiteSettings } from "@/lib/db";
 import { whatsappLink } from "@/lib/whatsapp";
 import { breadcrumbSchema } from "@/lib/schema";
+import { pageMeta } from "@/lib/page-meta";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
 import { ServiceCard } from "@/components/service-card";
@@ -23,11 +24,12 @@ export async function generateMetadata(
   const { locality } = await props.params;
   const area = getArea(locality);
   if (!area) return {};
-  return {
+  return pageMeta({
     title: `CCTV Installation & Tech Services in ${area.name}, Chennai`,
-    description: `CCTV cameras, biometric systems, computer service, networking and home automation in ${area.name} — ${area.covers.join(", ")}. Free site survey, WhatsApp enquiry.`,
-    alternates: { canonical: `/areas/${locality}` },
-  };
+    absoluteTitle: true,
+    description: `CCTV, biometric, computer, networking and home automation services in ${area.name}, Chennai. Free site survey. Enquire on WhatsApp.`,
+    path: `/areas/${locality}`,
+  });
 }
 
 export default async function AreaPage(props: PageProps<"/areas/[locality]">) {

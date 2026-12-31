@@ -12,6 +12,7 @@ import {
   enquiryStatusSchema,
 } from "@/lib/validation";
 import { allowLogin } from "@/lib/rate-limit";
+import { revalidateSite } from "@/lib/revalidate";
 
 // ─── Auth ──────────────────────────────────────────────
 
@@ -42,7 +43,7 @@ export async function createService(form: FormData) {
   const data = parseServiceForm(form);
   await prisma.service.create({ data });
   revalidatePath("/admin/services");
-  revalidatePath("/");
+  revalidateSite();
   redirect("/admin/services");
 }
 
@@ -51,7 +52,7 @@ export async function updateService(id: number, form: FormData) {
   const data = parseServiceForm(form);
   await prisma.service.update({ where: { id }, data });
   revalidatePath("/admin/services");
-  revalidatePath("/");
+  revalidateSite();
   redirect("/admin/services");
 }
 
@@ -59,7 +60,7 @@ export async function deleteService(id: number) {
   await requireAdmin();
   await prisma.service.delete({ where: { id } });
   revalidatePath("/admin/services");
-  revalidatePath("/");
+  revalidateSite();
 }
 
 function parseServiceForm(form: FormData) {
@@ -86,7 +87,7 @@ export async function createPackage(form: FormData) {
   const data = parsePackageForm(form);
   await prisma.package.create({ data });
   revalidatePath("/admin/packages");
-  revalidatePath("/");
+  revalidateSite();
   redirect("/admin/packages");
 }
 
@@ -95,7 +96,7 @@ export async function updatePackage(id: number, form: FormData) {
   const data = parsePackageForm(form);
   await prisma.package.update({ where: { id }, data });
   revalidatePath("/admin/packages");
-  revalidatePath("/");
+  revalidateSite();
   redirect("/admin/packages");
 }
 
@@ -103,7 +104,7 @@ export async function deletePackage(id: number) {
   await requireAdmin();
   await prisma.package.delete({ where: { id } });
   revalidatePath("/admin/packages");
-  revalidatePath("/");
+  revalidateSite();
 }
 
 function parsePackageForm(form: FormData) {
@@ -128,21 +129,21 @@ export async function approveReview(id: number) {
   await requireAdmin();
   await prisma.review.update({ where: { id }, data: { approved: true } });
   revalidatePath("/admin/reviews");
-  revalidatePath("/");
+  revalidateSite();
 }
 
 export async function rejectReview(id: number) {
   await requireAdmin();
   await prisma.review.update({ where: { id }, data: { approved: false } });
   revalidatePath("/admin/reviews");
-  revalidatePath("/");
+  revalidateSite();
 }
 
 export async function deleteReview(id: number) {
   await requireAdmin();
   await prisma.review.delete({ where: { id } });
   revalidatePath("/admin/reviews");
-  revalidatePath("/");
+  revalidateSite();
 }
 
 // ─── Enquiries ─────────────────────────────────────────
@@ -185,7 +186,7 @@ export async function updateSettings(form: FormData) {
     create: data,
   });
   revalidatePath("/admin/settings");
-  revalidatePath("/", "layout");
+  revalidateSite();
 }
 
 // ─── Helpers ───────────────────────────────────────────

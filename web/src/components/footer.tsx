@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getSiteSettings, getServices } from "@/lib/db";
+import { getProductsOrEmpty } from "@/lib/products";
 import { areas } from "@/lib/areas";
 import { whatsappLink } from "@/lib/whatsapp";
 import {
@@ -12,9 +13,10 @@ import {
 } from "./icons";
 
 export async function Footer() {
-  const [site, services] = await Promise.all([
+  const [site, services, products] = await Promise.all([
     getSiteSettings(),
     getServices(),
+    getProductsOrEmpty(),
   ]);
 
   return (
@@ -78,6 +80,11 @@ export async function Footer() {
               <li>
                 <Link href="/services" className="text-slate-400 hover:text-white">All Services</Link>
               </li>
+              {products.length > 0 && (
+                <li>
+                  <Link href="/products" className="text-slate-400 hover:text-white">Products</Link>
+                </li>
+              )}
               <li>
                 <Link href="/about" className="text-slate-400 hover:text-white">About Us</Link>
               </li>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/page-meta";
 import { getSiteSettings, getServices } from "@/lib/db";
 import { whatsappLink } from "@/lib/whatsapp";
 import { departmentEmails } from "@/lib/data";
@@ -13,12 +14,13 @@ import {
   ClockIcon,
 } from "@/components/icons";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
+export const metadata: Metadata = pageMeta({
+  title: "Contact Uranus Enterprises, Chennai",
+  absoluteTitle: true,
   description:
     "Get in touch with Uranus Enterprises in Chennai for CCTV, biometric, computer service, networking and home automation. Enquire on WhatsApp.",
-  alternates: { canonical: "/contact" },
-};
+  path: "/contact",
+});
 
 export default async function ContactPage() {
   const [site, services] = await Promise.all([getSiteSettings(), getServices()]);
@@ -56,7 +58,7 @@ export default async function ContactPage() {
     <>
       <PageHeader
         crumbs={[{ label: "Contact" }]}
-        title="Let's talk"
+        title="Contact Uranus Enterprises"
         subtitle="Tell us what you need and we'll get back to you on WhatsApp with a free, honest quote."
       />
 

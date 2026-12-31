@@ -87,7 +87,6 @@ export async function submitFeedback(formData: FormData) {
     },
   });
 
-  revalidatePath("/");
   revalidatePath("/admin/reviews");
   return { success: true };
 }

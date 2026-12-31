@@ -13,5 +13,10 @@
   command = "npm run build"
   publish = ".next"
 
+# Live deploys apply pending database migrations first. If one fails, the build
+# stops and the current site stays up. Previews never touch the live database schema.
+[context.production]
+  command = "npx prisma migrate deploy && npm run build"
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"

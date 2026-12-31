@@ -15,6 +15,7 @@ const iconOptions = [
   { value: "computer", label: "Computer" },
   { value: "network", label: "Network" },
   { value: "home", label: "Home" },
+  { value: "electrical", label: "Electrical" },
 ];
 
 const gradientOptions = [

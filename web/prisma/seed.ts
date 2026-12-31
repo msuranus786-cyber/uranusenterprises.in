@@ -306,68 +306,8 @@ async function main() {
     await prisma.package.create({ data: p });
   }
 
-  // Reviews
-  const reviewsData = [
-    {
-      name: "Ravikumar S.",
-      location: "Anna Nagar, Chennai",
-      rating: 5,
-      comment:
-        "Installed 4 CCTV cameras at my shop. Neat wiring and they set up everything on my phone. Very professional team.",
-      serviceSlug: "cctv-installation",
-      approved: true,
-    },
-    {
-      name: "Priya M.",
-      location: "Velachery, Chennai",
-      rating: 5,
-      comment:
-        "Got a biometric attendance system for our office. Works perfectly and the reports save us so much time.",
-      serviceSlug: "biometric-access",
-      approved: true,
-    },
-    {
-      name: "Karthik R.",
-      location: "T. Nagar, Chennai",
-      rating: 5,
-      comment:
-        "My laptop was very slow. They upgraded to SSD and added RAM — feels like a new machine. Honest pricing.",
-      serviceSlug: "computer-services",
-      approved: true,
-    },
-    {
-      name: "Deepa V.",
-      location: "Adyar, Chennai",
-      rating: 4,
-      comment:
-        "Smart switches and gate automation installed at home. The app control is so convenient. Recommended.",
-      serviceSlug: "home-automation",
-      approved: true,
-    },
-    {
-      name: "Mohammed A.",
-      location: "Porur, Chennai",
-      rating: 5,
-      comment:
-        "Full office network cabling with CAT6 and UPS backup. Clean work and finished on time.",
-      serviceSlug: "site-works",
-      approved: true,
-    },
-    {
-      name: "Lakshmi N.",
-      location: "Tambaram, Chennai",
-      rating: 5,
-      comment:
-        "Reliable and friendly. They explained everything clearly before installing the cameras. Great service.",
-      serviceSlug: "cctv-installation",
-      approved: true,
-    },
-  ];
-
-  await prisma.review.deleteMany({});
-  for (const r of reviewsData) {
-    await prisma.review.create({ data: r });
-  }
+  // Reviews are never seeded: they must come from real customers through
+  // /feedback, and re-seeding must not touch the ones already collected.
 
   console.log("Seed complete.");
 }

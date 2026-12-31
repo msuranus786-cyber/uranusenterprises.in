@@ -55,6 +55,7 @@ model Service {
   packages  Package[]
   reviews   Review[]
   enquiries Enquiry[]
+  products  Product[]
 
   @@map("services")
 }
@@ -158,4 +159,78 @@ model Enquiry {
   serviceSlug String?
 
   @@map("enquiries")
+}
+
+// ──────────────────────────────────────────────
+// Product catalog (managed from /admin/products).
+// Own-label products only: the brand is always the business name, so there
+// is deliberately no brand column.
+// ──────────────────────────────────────────────
+
+model Product {
+  id             Int      @id @default(autoincrement())
+  slug           String   @unique
+  // Old slugs keep redirecting to the current page after a rename.
+  previousSlugs  String[] @default([])
+  name           String
+  category       String
+  modelNumber    String?
+  // Short, direct answer to "what is this?" — shown first on the page and
+  // used as the default meta description.
+  summary        String
+  description    String
+  // Null means "price on request".
+  price          Int?
+  availability   String   @default("enquire")
+  features       String[]
+  applications   String[]
+  specs          Json     @default("[]") // [{ label, value }]
+  faqs           Json     @default("[]") // [{ q, a }]
+  seoTitle       String?
+  seoDescription String?
+  published      Boolean  @default(false)
+  featured       Boolean  @default(false)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  service     Service? @relation(fields: [serviceSlug], references: [slug], onDelete: SetNull)
+  serviceSlug String?
+
+  images    ProductImage[]
+  datasheet ProductDatasheet?
+
+  @@index([published, sortOrder])
+  @@map("products")
+}
+
+model ProductImage {
+  id          Int      @id @default(autoincrement())
+  alt         String
+  width       Int
+  height      Int
+  contentType String
+  data        Bytes
+  thumb       Bytes
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId Int
+
+  @@index([productId])
+  @@map("product_images")
+}
+
+model ProductDatasheet {
+  id        Int      @id @default(autoincrement())
+  fileName  String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId Int     @unique
+
+  @@map("product_datasheets")
 }

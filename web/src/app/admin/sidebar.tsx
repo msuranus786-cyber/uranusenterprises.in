@@ -6,6 +6,7 @@ import { logoutAction } from "./actions";
 
 const nav = [
   { href: "/admin", label: "Dashboard", icon: "📊" },
+  { href: "/admin/products", label: "Products", icon: "🛒" },
   { href: "/admin/services", label: "Services", icon: "🔧" },
   { href: "/admin/packages", label: "Packages", icon: "📦" },
   { href: "/admin/reviews", label: "Reviews", icon: "⭐" },

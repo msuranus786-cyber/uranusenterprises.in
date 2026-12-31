@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 import { areas } from "@/lib/areas";
 import { getSiteSettings } from "@/lib/db";
@@ -7,12 +8,12 @@ import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
 import { WhatsAppIcon, MapPinIcon, ArrowRightIcon } from "@/components/icons";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Areas We Serve in Chennai",
   description:
-    "Uranus Enterprises installs CCTV, biometric systems, networking and home automation across Chennai — Tambaram, Chromepet, Pallavaram, Velachery, T. Nagar, Anna Nagar, Porur and Adyar.",
-  alternates: { canonical: "/areas" },
-};
+    "CCTV, biometric, networking and home automation across Chennai, including Tambaram, Velachery, T. Nagar, Anna Nagar, Porur and Adyar.",
+  path: "/areas",
+});
 
 export default async function AreasPage() {
   const site = await getSiteSettings();

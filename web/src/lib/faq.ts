@@ -2,10 +2,12 @@
 // Keep answers concise and concrete (prices, timelines, warranty terms):
 // answer engines extract the first sentences, so lead with the direct answer.
 
-export type Faq = { q: string; a: string };
+/** `service` also shows the question on that service's own page. */
+export type Faq = { q: string; a: string; service?: string };
 
 export const faqs: Faq[] = [
   {
+    service: "cctv-installation",
     q: "How much does CCTV installation cost in Chennai?",
     a: "Our all-inclusive CCTV packages start at ₹12,999 for 2 HD cameras with a 4-channel DVR, 500 GB storage, free installation and a 1-year warranty. A 4-camera setup is ₹21,999, 6 4K cameras cost ₹38,999, and large 12+ camera enterprise systems start at ₹74,999. Final pricing is confirmed after a free site survey.",
   },
@@ -14,18 +16,22 @@ export const faqs: Faq[] = [
     a: "Yes. We visit your home, shop or office anywhere in Chennai, assess the coverage you need, and give a clear written quote — free of charge and with no obligation to proceed.",
   },
   {
+    service: "cctv-installation",
     q: "How long does CCTV installation take?",
     a: "A typical 2–4 camera home or shop installation is completed in one day. Larger sites with 8 or more cameras usually take 1–2 days including neat concealed wiring and mobile app setup.",
   },
   {
+    service: "cctv-installation",
     q: "Can I watch my CCTV cameras on my phone?",
     a: "Yes. Every installation includes mobile live-view setup, so you can watch your cameras from anywhere on your phone. We configure the app and test it with you before we leave.",
   },
   {
+    service: "cctv-installation",
     q: "What is the difference between HD (analog) and IP cameras?",
     a: "HD analog cameras record to a DVR and are the budget-friendly choice for most homes and shops. IP cameras record to an NVR, offer higher 4K resolution and smarter features like AI motion alerts. We recommend HD for basic coverage and IP/4K where image detail matters — our survey tells you exactly which fits your site.",
   },
   {
+    service: "cctv-installation",
     q: "Do you provide a warranty on CCTV installation?",
     a: "Yes. Packages include 1 to 3 years of warranty depending on the tier, covering cameras, recorder and our installation workmanship.",
   },
@@ -38,22 +44,27 @@ export const faqs: Faq[] = [
     a: "We serve all of Chennai, with fastest response in Tambaram, Chromepet, Pallavaram, Velachery, T. Nagar, Anna Nagar, Porur and Adyar. For sites elsewhere in the city, we schedule a survey at your convenience.",
   },
   {
+    service: "biometric-access",
     q: "How much does a biometric attendance system cost?",
     a: "Biometric and access-control systems start at ₹4,999. That covers fingerprint attendance devices; face-recognition units, smart door locks and multi-door access control are quoted based on the number of doors and users.",
   },
   {
+    service: "computer-services",
     q: "Can you repair laptops and desktops at home?",
     a: "Yes, doorstep computer service is available across Chennai. Repairs and upgrades start at ₹499 — including RAM and SSD upgrades, OS installation, virus removal and hardware fixes with genuine parts.",
   },
   {
+    service: "computer-services",
     q: "An SSD upgrade was suggested for my slow laptop. Is it worth it?",
     a: "In most cases, yes — moving from a hard disk to an SSD is the single biggest speed upgrade an older laptop can get, typically making boot and app loading 4–5× faster. We quote the exact price for your model before any work starts.",
   },
   {
+    service: "site-works",
     q: "Do you do office networking and CAT6 cabling?",
     a: "Yes. We handle structured cabling (CAT5/CAT6), switch and router setup, Wi-Fi coverage planning and UPS power backup for offices, shops and warehouses, starting at ₹1,999. New office fit-outs and rewiring of existing spaces are both fine.",
   },
   {
+    service: "home-automation",
     q: "What can home automation do, and what does it cost?",
     a: "Starting at ₹2,499, we install smart switches, lighting, gate automation and security automation you can control from your phone or by voice. You can start with one room and extend later — the systems we fit are modular.",
   },

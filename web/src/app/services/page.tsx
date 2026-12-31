@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/page-meta";
 import { getSiteSettings, getServices } from "@/lib/db";
 import { whatsappLink } from "@/lib/whatsapp";
 import { departmentEmails } from "@/lib/data";
@@ -7,12 +8,13 @@ import { ServiceCard } from "@/components/service-card";
 import { Reveal } from "@/components/reveal";
 import { WhatsAppIcon } from "@/components/icons";
 
-export const metadata: Metadata = {
-  title: "Our Services",
+export const metadata: Metadata = pageMeta({
+  title: "CCTV, Biometric, IT & Smart Home Services in Chennai",
+  absoluteTitle: true,
   description:
-    "CCTV installation, biometric access control, computer & laptop service, networking, UPS and home automation in Chennai.",
-  alternates: { canonical: "/services" },
-};
+    "CCTV installation, biometric access control, computer & laptop service, networking, UPS and home automation in Chennai. Free site survey.",
+  path: "/services",
+});
 
 export default async function ServicesPage() {
   const [site, services] = await Promise.all([
