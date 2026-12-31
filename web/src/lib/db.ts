@@ -9,6 +9,7 @@ import {
   type Review,
 } from "./data";
 import { cache } from "react";
+import { publicLocation } from "./public-location";
 
 // Each query tries the database first. If it fails (e.g. no Postgres running),
 // it falls back to the hardcoded data so the site always works.
@@ -65,6 +66,20 @@ export const getAllPackages = cache(async (): Promise<Package[]> => {
   return staticPackages;
 });
 
+// Only what the public site shows: never the phone number or a full address,
+// because these objects are sent to the browser.
+function toPublicReview(row: Review): Review {
+  return {
+    id: row.id,
+    name: row.name,
+    location: publicLocation(row.location),
+    rating: row.rating,
+    comment: row.comment,
+    serviceSlug: row.serviceSlug,
+    photos: row.photos,
+  };
+}
+
 export const getReviews = cache(
   async (serviceSlug?: string): Promise<Review[]> => {
     try {
@@ -76,7 +91,7 @@ export const getReviews = cache(
         orderBy: { createdAt: "desc" },
         include: { photos: { select: { id: true, contentType: true } } },
       });
-      return rows;
+      return rows.map(toPublicReview);
     } catch {}
     return [];
   }
@@ -90,7 +105,7 @@ export const getAllReviews = cache(async (take?: number): Promise<Review[]> => {
       include: { photos: { select: { id: true, contentType: true } } },
       ...(take ? { take } : {}),
     });
-    return rows;
+    return rows.map(toPublicReview);
   } catch {}
   return [];
 });
