@@ -1,6 +1,8 @@
 import { site } from "./data";
 
 type EnquiryParts = {
+  product?: string;
+  productUrl?: string;
   service?: string;
   packageName?: string;
   name?: string;
@@ -15,8 +17,9 @@ export function buildEnquiryMessage(parts: EnquiryParts = {}): string {
     `Hello ${site.name},`,
     "",
     "I am interested in:",
-    `Service: ${parts.service ?? ""}`,
-    `Package: ${parts.packageName ?? ""}`,
+    ...(parts.product
+      ? [`Product: ${parts.product}`, ...(parts.productUrl ? [parts.productUrl] : [])]
+      : [`Service: ${parts.service ?? ""}`, `Package: ${parts.packageName ?? ""}`]),
     "",
     `Customer Name: ${parts.name ?? ""}`,
     `Phone: ${parts.phone ?? ""}`,

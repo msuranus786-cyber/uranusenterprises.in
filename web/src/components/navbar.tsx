@@ -7,9 +7,10 @@ import { usePathname } from "next/navigation";
 import { whatsappLink } from "@/lib/whatsapp";
 import { ArrowRightIcon, MenuIcon, CloseIcon, WhatsAppIcon, PhoneIcon } from "./icons";
 
-const links = [
+const allLinks = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
+  { href: "/products", label: "Products" },
   { href: "/faq", label: "FAQ" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
@@ -19,10 +20,13 @@ const links = [
 export function Navbar({
   whatsappNumber,
   phoneDisplay,
+  showProducts,
 }: {
   whatsappNumber: string;
   phoneDisplay: string;
+  showProducts: boolean;
 }) {
+  const links = allLinks.filter((l) => l.href !== "/products" || showProducts);
   const pathname = usePathname();
   const telHref = `tel:${phoneDisplay.replace(/[^0-9+]/g, "")}`;
   const [scrolled, setScrolled] = useState(false);
@@ -78,7 +82,7 @@ export function Navbar({
             <Link
               key={l.href}
               href={l.href}
-              className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+              className={`relative rounded-full px-2 py-2 text-sm lg:px-3 xl:px-4 font-medium transition-colors ${
                 isActive(l.href)
                   ? "text-brand-700"
                   : "text-slate-600 hover:text-brand-700"
@@ -86,7 +90,7 @@ export function Navbar({
             >
               {l.label}
               {isActive(l.href) && (
-                <span className="absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-brand-600" />
+                <span className="absolute inset-x-2 -bottom-0.5 lg:inset-x-3 xl:inset-x-4 h-0.5 rounded-full bg-brand-600" />
               )}
             </Link>
           ))}
@@ -126,7 +130,7 @@ export function Navbar({
       {/* Mobile menu */}
       <div
         className={`overflow-hidden border-t border-slate-100 bg-white/95 backdrop-blur-md transition-[max-height,opacity] duration-300 md:hidden ${
-          open ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+          open ? "max-h-[36rem] opacity-100" : "max-h-0 opacity-0"
         }`}
       >
         <div className="space-y-1 px-4 py-4">

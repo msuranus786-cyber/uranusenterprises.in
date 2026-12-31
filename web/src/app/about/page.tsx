@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/page-meta";
 import { getSiteSettings } from "@/lib/db";
 import { whatsappLink } from "@/lib/whatsapp";
 import { departmentEmails } from "@/lib/data";
@@ -13,12 +14,12 @@ import {
   CheckIcon,
 } from "@/components/icons";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "About Us",
   description:
     "Uranus Enterprises is a Chennai-based technology and security company offering CCTV, biometric, computer service, networking and home automation.",
-  alternates: { canonical: "/about" },
-};
+  path: "/about",
+});
 
 const values = [
   "Honest, transparent pricing",

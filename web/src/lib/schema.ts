@@ -1,18 +1,15 @@
 // JSON-LD builders for structured data (rendered via <JsonLd />).
-// Only real data goes in here — ratings and reviews come from the database.
+// Only real, visible data goes in here. Review ratings are deliberately left out
+// of LocalBusiness: Google does not allow star markup for reviews a business
+// publishes about itself.
 
-import type { SiteSettings, Service, Package, Review } from "./data";
+import type { SiteSettings, Service, Package } from "./data";
 import type { Faq } from "./faq";
 import { siteUrl } from "./site-url";
 import { areas } from "./areas";
+import { availabilityOf, productImageUrl, type Product } from "./product-shared";
 
-export function localBusinessSchema(site: SiteSettings, reviews: Review[]) {
-  const rated = reviews.filter((r) => r.rating > 0);
-  const avg =
-    rated.length > 0
-      ? rated.reduce((sum, r) => sum + r.rating, 0) / rated.length
-      : null;
-
+export function localBusinessSchema(site: SiteSettings) {
   return {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -29,14 +26,8 @@ export function localBusinessSchema(site: SiteSettings, reviews: Review[]) {
       addressRegion: "Tamil Nadu",
       addressCountry: "IN",
     },
-    // City-centre coordinates — no precise street address is stored in
-    // SiteSettings yet. Replace with the exact office location if/when one
-    // is added; it meaningfully strengthens local-pack / "near me" ranking.
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 13.0827,
-      longitude: 80.2707,
-    },
+    // Add `streetAddress`, `postalCode` and `geo` once the client confirms the
+    // office address. Approximate coordinates would put the business in the wrong place.
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
@@ -47,15 +38,6 @@ export function localBusinessSchema(site: SiteSettings, reviews: Review[]) {
       { "@type": "City", name: "Chennai" },
       ...areas.map((a) => ({ "@type": "Place" as const, name: `${a.name}, Chennai` })),
     ],
-    ...(avg
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: Math.round(avg * 10) / 10,
-            reviewCount: rated.length,
-          },
-        }
-      : {}),
   };
 }
 
@@ -85,6 +67,8 @@ export function packageProductSchema(pkg: Package, site: SiteSettings) {
     "@context": "https://schema.org",
     "@type": "Product",
     name: `${pkg.name} CCTV Package`,
+    image: `${siteUrl}/services/cctv-installation.jpg`,
+    url: `${siteUrl}/services/${pkg.serviceSlug}`,
     description: pkg.features.join(", "),
     brand: { "@type": "Brand", name: site.name },
     offers: {
@@ -93,6 +77,74 @@ export function packageProductSchema(pkg: Package, site: SiteSettings) {
       price: pkg.price,
       availability: "https://schema.org/InStock",
     },
+  };
+}
+
+export function websiteSchema(site: SiteSettings) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
+    name: site.name,
+    url: siteUrl,
+    inLanguage: "en-IN",
+    publisher: { "@id": `${siteUrl}/#business` },
+  };
+}
+
+/** The catalog is own-label only, so the brand is always the business itself. */
+export function productSchema(product: Product, site: SiteSettings) {
+  const url = `${siteUrl}/products/${product.slug}`;
+  const availability = availabilityOf(product.availability).schema;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": `${url}#product`,
+    url,
+    name: product.name,
+    description: product.summary,
+    category: product.category,
+    brand: { "@type": "Brand", name: site.name },
+    ...(product.modelNumber ? { model: product.modelNumber } : {}),
+    ...(product.images.length
+      ? { image: product.images.map((i) => `${siteUrl}${productImageUrl(i, product.slug)}`) }
+      : {}),
+    ...(product.specs.length
+      ? {
+          additionalProperty: product.specs.map((s) => ({
+            "@type": "PropertyValue",
+            name: s.label,
+            value: s.value,
+          })),
+        }
+      : {}),
+    // Google requires a price inside an Offer, so there is no Offer without one.
+    ...(product.price !== null
+      ? {
+          offers: {
+            "@type": "Offer",
+            url,
+            priceCurrency: "INR",
+            price: product.price,
+            itemCondition: "https://schema.org/NewCondition",
+            ...(availability ? { availability } : {}),
+            seller: { "@id": `${siteUrl}/#business` },
+          },
+        }
+      : {}),
+  };
+}
+
+export function productListSchema(products: Product[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: products.map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: p.name,
+      url: `${siteUrl}/products/${p.slug}`,
+    })),
   };
 }
 

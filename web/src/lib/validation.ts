@@ -90,3 +90,58 @@ export const settingsSchema = z.object({
   customers: z.number().int().min(0).max(10_000_000),
   projects: z.number().int().min(0).max(10_000_000),
 });
+
+const lineList = (max: number) =>
+  z.array(z.string().trim().min(1).max(200)).max(max);
+
+export const productSchema = z.object({
+  name: z.string().trim().min(3, "Enter the product name").max(120),
+  slug: z
+    .string()
+    .regex(
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+      "Use small letters, numbers and single dashes, e.g. solar-camera-4-lens",
+    )
+    .max(80),
+  category: z.string().trim().min(2, "Enter a category").max(60),
+  modelNumber: z.string().trim().max(80),
+  summary: z
+    .string()
+    .trim()
+    .min(20, "Write at least one full sentence")
+    .max(400, "Keep the summary under 400 characters"),
+  description: z.string().trim().min(20, "Write a short description").max(8000),
+  price: z
+    .number()
+    .int("Use whole rupees")
+    .min(1, "Leave empty for “Price on request”")
+    .max(10_000_000)
+    .nullable(),
+  availability: z.enum(["in_stock", "out_of_stock", "pre_order", "enquire"]),
+  features: lineList(30),
+  applications: lineList(30),
+  specs: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1, "Every specification needs a name").max(80),
+        value: z.string().trim().min(1, "Every specification needs a value").max(300),
+      }),
+    )
+    .max(60),
+  faqs: z
+    .array(
+      z.object({
+        q: z.string().trim().min(5, "Every FAQ needs a question").max(200),
+        a: z.string().trim().min(5, "Every FAQ needs an answer").max(1500),
+      }),
+    )
+    .max(20),
+  seoTitle: z.string().trim().max(90),
+  seoDescription: z.string().trim().max(200),
+  serviceSlug: slug.or(z.literal("")),
+  published: z.boolean(),
+  featured: z.boolean(),
+  sortOrder: z.number().int().min(0).max(1000),
+});
+
+export type ProductInput = z.infer<typeof productSchema>;

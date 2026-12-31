@@ -9,6 +9,9 @@ import {
   getReviews,
   getSiteSettings,
 } from "@/lib/db";
+import { getProductsOrEmpty } from "@/lib/products";
+import { faqs } from "@/lib/faq";
+import { pageMeta } from "@/lib/page-meta";
 import { whatsappLink } from "@/lib/whatsapp";
 import { getServiceSeo } from "@/lib/service-seo";
 import { JsonLd } from "@/components/json-ld";
@@ -21,6 +24,7 @@ import { PageHeader } from "@/components/page-header";
 import { PackageCard } from "@/components/package-card";
 import { ReviewCard, Stars } from "@/components/review-card";
 import { ServiceCard } from "@/components/service-card";
+import { ProductCard } from "@/components/product-card";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section";
 import { WhatsAppIcon, CheckIcon } from "@/components/icons";
@@ -39,11 +43,12 @@ export async function generateMetadata(
   const service = await getService(slug);
   if (!service) return {};
   const seo = getServiceSeo(slug, { ...service, city: "Chennai" });
-  return {
-    title: seo.title,
-    description: seo.description,
-    alternates: { canonical: `/services/${slug}` },
-  };
+  const image = serviceImages[slug];
+  return pageMeta({
+    ...seo,
+    path: `/services/${slug}`,
+    image: image ? { url: image, width: 1200, height: 750, alt: service.title } : undefined,
+  });
 }
 
 export default async function ServiceDetailPage(
@@ -53,13 +58,19 @@ export default async function ServiceDetailPage(
   const service = await getService(slug);
   if (!service) notFound();
 
-  const [pkgs, serviceReviews, allServices, site] = await Promise.all([
+  const [pkgs, serviceReviews, allServices, site, allProducts] = await Promise.all([
     getPackages(slug),
     getReviews(slug),
     getServices(),
     getSiteSettings(),
+    getProductsOrEmpty(),
   ]);
 
+  const products = allProducts.filter((p) => p.serviceSlug === slug).slice(0, 3);
+  const serviceFaqs = faqs.filter((f) => f.service === slug);
+  const averageRating = serviceReviews.length
+    ? Math.round(serviceReviews.reduce((sum, r) => sum + r.rating, 0) / serviceReviews.length)
+    : 0;
   const related = allServices.filter((s) => s.slug !== slug).slice(0, 3);
   const cta = whatsappLink({ service: service.title }, site.whatsappNumber);
 
@@ -78,7 +89,7 @@ export default async function ServiceDetailPage(
       ))}
       <PageHeader
         crumbs={[{ label: "Services", href: "/services" }, { label: service.title }]}
-        title={service.title}
+        title={`${service.title} in ${site.city}`}
         subtitle={service.tagline}
       />
 
@@ -123,7 +134,7 @@ export default async function ServiceDetailPage(
                 )}
                 {serviceReviews.length > 0 && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Stars rating={5} />
+                    <Stars rating={averageRating} />
                     <span className="text-sm text-slate-500">
                       ({serviceReviews.length} review{serviceReviews.length > 1 ? "s" : ""})
                     </span>
@@ -136,9 +147,9 @@ export default async function ServiceDetailPage(
               </p>
 
               <div className="mt-6">
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
                   What&apos;s included
-                </h3>
+                </h2>
                 <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
                   {service.offerings.map((o) => (
                     <li key={o} className="flex items-start gap-2.5 text-sm text-slate-700">
@@ -200,6 +211,33 @@ export default async function ServiceDetailPage(
         </section>
       )}
 
+      {/* Products linked to this service from the admin panel */}
+      {products.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+          <SectionHeading eyebrow="Products" title={`Our own ${site.name} products`} />
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {products.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Questions about this service (same answers as /faq) */}
+      {serviceFaqs.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+          <SectionHeading eyebrow="FAQ" title="Common questions" />
+          <dl className="mt-8 max-w-3xl divide-y divide-slate-200 border-y border-slate-200">
+            {serviceFaqs.map((f) => (
+              <div key={f.q} className="py-5">
+                <dt className="text-base font-bold text-brand-950">{f.q}</dt>
+                <dd className="mt-2 text-base leading-relaxed text-slate-600">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
       {/* Reviews */}
       {serviceReviews.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -220,7 +258,7 @@ export default async function ServiceDetailPage(
       )}
 
       {/* Related */}
-      <section className="bg-slate-50 py-16">
+      <section className="mt-16 bg-slate-50 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading eyebrow="Explore more" title="Other services you may like" />

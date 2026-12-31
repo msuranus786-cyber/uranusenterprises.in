@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/page-meta";
 import { getServices } from "@/lib/db";
 import { PageHeader } from "@/components/page-header";
 import { FeedbackForm } from "@/components/feedback-form";
 import { Reveal } from "@/components/reveal";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Share Your Feedback",
   description:
     "Had a service done by Uranus Enterprises in Chennai? Share your experience and a few photos — it helps other customers and our team.",
-  alternates: { canonical: "/feedback" },
-};
+  path: "/feedback",
+});
 
 export default async function FeedbackPage() {
   const services = await getServices();

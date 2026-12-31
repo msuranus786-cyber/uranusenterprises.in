@@ -3,8 +3,10 @@ import { prisma } from "@/lib/prisma";
 import { requireAdminPage } from "@/lib/auth";
 
 async function getStats() {
-  const [services, packages, reviews, pendingReviews, enquiries, newEnquiries] =
+  const [products, draftProducts, services, packages, reviews, pendingReviews, enquiries, newEnquiries] =
     await Promise.all([
+      prisma.product.count(),
+      prisma.product.count({ where: { published: false } }),
       prisma.service.count(),
       prisma.package.count(),
       prisma.review.count(),
@@ -12,7 +14,7 @@ async function getStats() {
       prisma.enquiry.count(),
       prisma.enquiry.count({ where: { status: "new" } }),
     ]);
-  return { services, packages, reviews, pendingReviews, enquiries, newEnquiries };
+  return { products, draftProducts, services, packages, reviews, pendingReviews, enquiries, newEnquiries };
 }
 
 export default async function AdminDashboard() {
@@ -20,6 +22,13 @@ export default async function AdminDashboard() {
   const stats = await getStats();
 
   const cards = [
+    {
+      label: "Products",
+      value: stats.products,
+      badge: stats.draftProducts > 0 ? `${stats.draftProducts} hidden` : undefined,
+      href: "/admin/products",
+      color: "bg-slate-100 text-slate-600",
+    },
     {
       label: "Services",
       value: stats.services,
@@ -53,7 +62,7 @@ export default async function AdminDashboard() {
       <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
       <p className="mt-1 text-sm text-slate-500">Overview of your site content.</p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {cards.map((c) => (
           <Link
             key={c.label}
@@ -74,6 +83,12 @@ export default async function AdminDashboard() {
       <div className="mt-10">
         <h2 className="text-lg font-semibold text-slate-900">Quick actions</h2>
         <div className="mt-3 flex flex-wrap gap-3">
+          <Link
+            href="/admin/products/new"
+            className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800"
+          >
+            + Add product
+          </Link>
           <Link
             href="/admin/services/new"
             className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800"

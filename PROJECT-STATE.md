@@ -9,7 +9,7 @@ Last updated: 2026-07-22 — owner name spelling fixed (Barath → Bharath), off
 **Uranus Enterprises** (correct name — plural; do not use "Uranus Enterprise" singular anywhere) is a Chennai-based tech/security services business owned by Mr. Bharath: CCTV installation, biometric access control, computer & laptop service, networking/site works, electrical works, home automation. The website is a WhatsApp-first lead-generation platform: visitors browse services → enquire on WhatsApp → owner follows up. No online payments.
 
 **Live production URL:** https://uranusenterprises.in
-**GitHub repo:** https://github.com/codex2025/uranus-enterprise — **currently PUBLIC** (see §5, item 1, for why)
+**GitHub repo (deploys the live site):** https://github.com/msuranus786-cyber/uranusenterprises.in — public. The older copy, https://github.com/codex2025/uranus-enterprise, is behind and no longer the source.
 **App code lives in:** the `web/` subfolder of that repo (repo root also holds planning docs — see §6)
 **Hosting:** Netlify (site name `uranus-enterprises`, auto-deploys from `main` on push)
 **Database:** Neon Postgres (production instance, already migrated + seeded with real data)
@@ -68,6 +68,19 @@ Netlify's env vars (dashboard) mirror `DATABASE_URL`, `ADMIN_SECRET`, `NEXT_PUBL
 4. **Prisma migrations, not ad-hoc scripts, for DB content fixes.** Two migrations were added this session beyond the original `init` migration: `20260715000000_align_contact_defaults` (phone number default fix) and `20260715235500_rename_business_drop_email` (name/brand/email fix). Follow this pattern for any future business-data corrections — write a migration, run `npx prisma migrate deploy` locally against the real `DATABASE_URL` in `.env` (that's how production gets patched; there's no separate deploy-time migration step configured), don't just hand-edit the DB.
 5. **The `SiteSettings.email` field is now optional end-to-end** — zod schema (`src/lib/validation.ts`), the admin settings form (no longer `required`), and every render site (footer, contact page, JSON-LD) conditionally skip it when empty. If a real email is added later, everything will "just work" without further code changes.
 6. **Vercel is not used, but a stale project (`uranus-demo-static`) still exists** and may still auto-deploy on push via GitHub's native integration (harmless — it's disconnected from the real domain — but worth disconnecting for cleanliness; ask the owner before touching it).
+
+## 5a. Product catalog (added 2026-12-31)
+
+- Own-label products only: every product carries the Uranus Enterprises name, so there is no brand field.
+- Admin: `/admin/products`. Public: `/products` and `/products/[slug]`. The menu link appears only while at least one product is published.
+- Tables: `products`, `product_images`, `product_datasheets` (migration `20261231180000_product_catalog`, additive only). Photos and PDFs live in Postgres and are served from `/product-images/…` and `/product-files/…`. A replaced file gets a new id, because the old URL is cached for a year.
+- **Deploys run migrations.** `web/netlify.toml` runs `prisma migrate deploy` before the build, on production deploys only. If a migration fails, the build stops and the current site stays live.
+- The first product (4G solar camera) is added once by migration `20261231180100_first_product_draft`, hidden until someone publishes it in `/admin/products`.
+- Renaming a product's web address keeps the old one working through a permanent redirect (`previousSlugs`).
+- After any admin edit call `revalidateSite()` (`src/lib/revalidate.ts`). `revalidatePath("/")` alone refreshes only the home page.
+- Page metadata goes through `pageMeta()` (`src/lib/page-meta.ts`) so each page has its own social title, image and canonical.
+- `llms.txt` is generated from the database (`src/app/llms.txt/route.ts`), not a static file.
+- Reviews have no static fallback and are not seeded. Never add invented reviews, and do not put review stars in the LocalBusiness markup (Google does not allow self-serving review markup).
 
 ## 6. Other files in this repo (repo root, not `web/`)
 

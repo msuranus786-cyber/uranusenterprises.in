@@ -1,13 +1,16 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { inr } from "@/lib/data";
 import { getSiteSettings, getServices, getAllPackages, getAllReviews } from "@/lib/db";
+import { getProductsOrEmpty } from "@/lib/products";
 import { whatsappLink } from "@/lib/whatsapp";
 import { Reveal } from "@/components/reveal";
 import { Counter } from "@/components/counter";
 import { SectionHeading } from "@/components/section";
 import { ServiceCard } from "@/components/service-card";
 import { PackageCard } from "@/components/package-card";
+import { ProductCard } from "@/components/product-card";
 import { ReviewCard, Stars } from "@/components/review-card";
 import { ReviewSlider } from "@/components/review-slider";
 import { FeedbackModal } from "@/components/feedback-modal";
@@ -20,6 +23,8 @@ import {
   SparkleIcon,
   CheckIcon,
 } from "@/components/icons";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const whyUs = [
   {
@@ -40,18 +45,24 @@ const whyUs = [
 ];
 
 export default async function HomePage() {
-  const [site, services, packages, reviews] = await Promise.all([
+  const [site, services, packages, reviews, products] = await Promise.all([
     getSiteSettings(),
     getServices(),
     getAllPackages(),
     getAllReviews(15),
+    getProductsOrEmpty(),
   ]);
+
+  const featured = products.filter((p) => p.featured).slice(0, 3);
+  const average = reviews.length
+    ? Math.round((reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length) * 10) / 10
+    : null;
 
   const stats = [
     { value: `${site.yearsExperience}+`, label: "Years of experience" },
     { value: `${site.customers}+`, label: "Happy customers" },
     { value: `${site.projects}+`, label: "Projects delivered" },
-    { value: "5★", label: "Average rating" },
+    ...(average ? [{ value: `${average}★`, label: "Average rating" }] : []),
   ];
 
   return (
@@ -95,7 +106,7 @@ export default async function HomePage() {
                 <span className="bg-gradient-to-r from-brand-600 to-brand-900 bg-clip-text text-transparent">
                   security &amp; tech
                 </span>{" "}
-                solutions for your home &amp; business
+                solutions for homes &amp; businesses in {site.city}
               </h1>
             </Reveal>
             <Reveal delay={160}>
@@ -128,7 +139,7 @@ export default async function HomePage() {
             </Reveal>
             <Reveal delay={320}>
               <div className="mt-8 flex items-center gap-3">
-                <Stars rating={5} className="scale-110" />
+                {average && <Stars rating={Math.round(average)} className="scale-110" />}
                 <p className="text-sm text-slate-600">
                   <span className="font-bold text-brand-900">{site.customers}+</span>{" "}
                   happy customers across {site.city}
@@ -231,6 +242,36 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ===== Products ===== */}
+      {featured.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+          <Reveal>
+            <SectionHeading
+              center
+              eyebrow="Our own products"
+              title={`${site.name} products`}
+              subtitle="Our own-label range. See the full specifications and message us on WhatsApp for price and availability."
+            />
+          </Reveal>
+          <div className="mt-12 flex flex-wrap justify-center gap-6">
+            {featured.map((p) => (
+              <Reveal key={p.id} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+                <ProductCard product={p} />
+              </Reveal>
+            ))}
+          </div>
+          <div className="mt-10 text-center">
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-2 text-base font-semibold text-brand-700 hover:underline"
+            >
+              See all products
+              <ArrowRightIcon className="h-5 w-5" />
+            </Link>
+          </div>
+        </section>
+      )}
+
       {/* ===== CCTV packages ===== */}
       <section id="packages" className="bg-slate-50 py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -304,13 +345,15 @@ export default async function HomePage() {
               subtitle="Real words from real customers across Chennai."
             />
           </Reveal>
-          <Reveal delay={100} className="mt-12">
-            <ReviewSlider>
-              {reviews.map((r) => (
-                <ReviewCard key={r.id} review={r} />
-              ))}
-            </ReviewSlider>
-          </Reveal>
+          {reviews.length > 0 && (
+            <Reveal delay={100} className="mt-12">
+              <ReviewSlider>
+                {reviews.map((r) => (
+                  <ReviewCard key={r.id} review={r} />
+                ))}
+              </ReviewSlider>
+            </Reveal>
+          )}
           <Reveal delay={160} className="mt-10 text-center">
             <p className="text-sm text-slate-600">Had a great experience with us?</p>
             <div className="mt-3 inline-block">
