@@ -5,12 +5,14 @@ import { inr } from "@/lib/data";
 import {
   getService,
   getServices,
+  getAllPackages,
   getPackages,
   getReviews,
   getSiteSettings,
 } from "@/lib/db";
 import { getProductsOrEmpty } from "@/lib/products";
-import { faqs } from "@/lib/faq";
+import { getFaqs } from "@/lib/faq";
+import { areas } from "@/lib/areas";
 import { pageMeta } from "@/lib/page-meta";
 import { whatsappLink } from "@/lib/whatsapp";
 import { getServiceSeo } from "@/lib/service-seo";
@@ -27,7 +29,7 @@ import { ServiceCard } from "@/components/service-card";
 import { ProductCard } from "@/components/product-card";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section";
-import { WhatsAppIcon, CheckIcon } from "@/components/icons";
+import { WhatsAppIcon, CheckIcon, ArrowRightIcon } from "@/components/icons";
 import { serviceImages } from "@/lib/service-images";
 import Image from "next/image";
 
@@ -45,7 +47,9 @@ export async function generateMetadata(
   const seo = getServiceSeo(slug, { ...service, city: "Chennai" });
   const image = serviceImages[slug];
   return pageMeta({
-    ...seo,
+    title: seo.title,
+    description: seo.description,
+    absoluteTitle: seo.absoluteTitle,
     path: `/services/${slug}`,
     image: image ? { url: image, width: 1200, height: 750, alt: service.title } : undefined,
   });
@@ -58,21 +62,25 @@ export default async function ServiceDetailPage(
   const service = await getService(slug);
   if (!service) notFound();
 
-  const [pkgs, serviceReviews, allServices, site, allProducts] = await Promise.all([
+  const [pkgs, serviceReviews, allServices, site, allProducts, allPackages] = await Promise.all([
     getPackages(slug),
     getReviews(slug),
     getServices(),
     getSiteSettings(),
     getProductsOrEmpty(),
+    getAllPackages(),
   ]);
 
   const products = allProducts.filter((p) => p.serviceSlug === slug).slice(0, 3);
-  const serviceFaqs = faqs.filter((f) => f.service === slug);
+  const serviceFaqs = getFaqs(allServices, allPackages).filter((f) => f.service === slug);
   const averageRating = serviceReviews.length
     ? Math.round(serviceReviews.reduce((sum, r) => sum + r.rating, 0) / serviceReviews.length)
     : 0;
   const related = allServices.filter((s) => s.slug !== slug).slice(0, 3);
   const cta = whatsappLink({ service: service.title }, site.whatsappNumber);
+  const seo = getServiceSeo(slug, { ...service, city: site.city });
+  const cheapest = [...pkgs].sort((a, b) => a.price - b.price)[0];
+  const isCctv = slug === "cctv-installation";
 
   return (
     <>
@@ -89,7 +97,7 @@ export default async function ServiceDetailPage(
       ))}
       <PageHeader
         crumbs={[{ label: "Services", href: "/services" }, { label: service.title }]}
-        title={`${service.title} in ${site.city}`}
+        title={seo.heading ?? `${service.title} in ${site.city}`}
         subtitle={service.tagline}
       />
 
@@ -162,7 +170,7 @@ export default async function ServiceDetailPage(
 
               <div className="mt-auto flex flex-col gap-4 pt-8 sm:flex-row sm:items-center sm:justify-between">
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-3">
-                  <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
                     Starting from
                   </p>
                   <p className="text-2xl font-extrabold text-brand-900">
@@ -192,8 +200,12 @@ export default async function ServiceDetailPage(
               <SectionHeading
                 center
                 eyebrow="Packages"
-                title="Choose your package"
-                subtitle="All packages include free installation and warranty. Final pricing confirmed after a free site survey."
+                title={isCctv ? `CCTV camera installation price in ${site.city}` : "Choose your package"}
+                subtitle={`${
+                  isCctv
+                    ? `CCTV camera installation in ${site.city} starts at ${inr(cheapest.price)} for ${cheapest.cameras} with a ${cheapest.recorder} and ${cheapest.storage} storage. `
+                    : ""
+                }All packages include free installation and warranty. Final pricing confirmed after a free site survey.`}
               />
             </Reveal>
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -244,7 +256,7 @@ export default async function ServiceDetailPage(
           <Reveal>
             <SectionHeading
               eyebrow="Reviews"
-              title={`What customers say about ${service.title.toLowerCase()}`}
+              title={`What customers say about ${service.title}`}
             />
           </Reveal>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -254,6 +266,30 @@ export default async function ServiceDetailPage(
               </Reveal>
             ))}
           </div>
+        </section>
+      )}
+
+      {/* Links to the locality pages, worded the way people search */}
+      {isCctv && (
+        <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Areas"
+            title="CCTV camera installation near you"
+            subtitle={`We install across ${site.city}. See the details for your area.`}
+          />
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {areas.map((a) => (
+              <li key={a.slug}>
+                <Link
+                  href={`/areas/${a.slug}`}
+                  className="flex h-full items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-brand-700 transition-colors hover:border-brand-300 hover:bg-brand-50"
+                >
+                  CCTV camera installation in {a.name}
+                  <ArrowRightIcon className="h-4 w-4 shrink-0" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

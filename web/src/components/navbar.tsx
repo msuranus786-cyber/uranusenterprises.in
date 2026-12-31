@@ -57,10 +57,10 @@ export function Navbar({
       }`}
     >
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="Uranus Enterprises home">
+        <Link href="/" className="flex items-center gap-2.5">
           <Image
             src="/logo.jpg"
-            alt="Uranus Enterprises"
+            alt=""
             width={48}
             height={48}
             priority

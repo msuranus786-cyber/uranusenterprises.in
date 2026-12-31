@@ -137,7 +137,7 @@ export function EnquiryForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-sm font-medium text-slate-700">
-            Email <span className="text-slate-400">(optional)</span>
+            Email <span className="text-slate-500">(optional)</span>
           </label>
           <input
             value={form.email}
@@ -149,7 +149,7 @@ export function EnquiryForm({
         </div>
         <div>
           <label className="mb-1.5 block text-sm font-medium text-slate-700">
-            Location <span className="text-slate-400">(optional)</span>
+            Location <span className="text-slate-500">(optional)</span>
           </label>
           <input
             value={form.location}
@@ -198,7 +198,7 @@ export function EnquiryForm({
         <WhatsAppIcon className="h-5 w-5" />
         Send Enquiry via WhatsApp
       </button>
-      <p className="text-center text-xs text-slate-400">
+      <p className="text-center text-xs text-slate-500">
         No payment online — we&apos;ll confirm everything over WhatsApp.
       </p>
     </form>

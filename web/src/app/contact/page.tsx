@@ -92,7 +92,7 @@ export default async function ContactPage() {
                         <d.icon className="h-5 w-5" />
                       </span>
                       <div>
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
                           {d.label}
                         </p>
                         {d.href ? (

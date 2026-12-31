@@ -15,7 +15,8 @@ import {
 } from "@/components/icons";
 
 export const metadata: Metadata = pageMeta({
-  title: "About Us",
+  title: "About Uranus Enterprises | CCTV & Tech Company, Chennai",
+  absoluteTitle: true,
   description:
     "Uranus Enterprises is a Chennai-based technology and security company offering CCTV, biometric, computer service, networking and home automation.",
   path: "/about",

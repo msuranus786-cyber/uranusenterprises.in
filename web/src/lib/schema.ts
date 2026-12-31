@@ -49,7 +49,10 @@ export function serviceSchema(service: Service, site: SiteSettings) {
     description: service.description,
     serviceType: service.category,
     provider: { "@id": `${siteUrl}/#business`, "@type": "LocalBusiness", name: site.name },
-    areaServed: { "@type": "City", name: "Chennai" },
+    areaServed: [
+      { "@type": "City", name: "Chennai" },
+      ...areas.map((a) => ({ "@type": "Place" as const, name: `${a.name}, Chennai` })),
+    ],
     url: `${siteUrl}/services/${service.slug}`,
     offers: {
       "@type": "Offer",
